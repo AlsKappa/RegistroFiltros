@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,9 +8,7 @@
     <link rel="stylesheet" href="css/styles.css">
 
     <script src="https://unpkg.com/html5-qrcode"></script>
-
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
 </head>
 
@@ -32,7 +29,6 @@
 
             <div>
                 <label for="destino">Destino</label>
-
                 <select id="destino">
                     <option>Sucursal</option>
                     <option selected>Cliente</option>
@@ -41,7 +37,6 @@
 
             <div>
                 <label for="cliente">Cliente</label>
-
                 <input
                     type="text"
                     id="cliente"
@@ -50,7 +45,6 @@
 
             <div>
                 <label for="fechaEntrega">Fecha</label>
-
                 <input
                     type="date"
                     id="fechaEntrega"
@@ -78,17 +72,32 @@
             <span id="codigoActual">Sin lectura</span>
         </div>
 
+        <div class="manual-entry">
+
+            <h3>Ingreso Manual</h3>
+
+            <input
+                type="text"
+                id="codigoManual"
+                placeholder="Ej: LM056790090126">
+
+            <button
+                id="btnUsarCodigoManual"
+                type="button">
+
+                Utilizar Código
+
+            </button>
+
+        </div>
+
         <div class="registro-form">
 
             <label for="token">Token</label>
-            <input
-                type="text"
-                id="token">
+            <input type="text" id="token">
 
             <label for="observacion">Observación</label>
-            <input
-                type="text"
-                id="observacion">
+            <input type="text" id="observacion">
 
             <button id="guardarFiltro" type="button">
                 Guardar Filtro
@@ -113,16 +122,14 @@
         <table>
 
             <thead>
-
-                <tr>
-                    <th>#</th>
-                    <th>Código</th>
-                    <th>Token</th>
-                    <th>Observación</th>
-                    <th>Fecha</th>
-                    <th>Acción</th>
-                </tr>
-
+            <tr>
+                <th>#</th>
+                <th>Código</th>
+                <th>Token</th>
+                <th>Observación</th>
+                <th>Fecha</th>
+                <th>Acción</th>
+            </tr>
             </thead>
 
             <tbody id="tablaRegistros"></tbody>
