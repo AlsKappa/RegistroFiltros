@@ -23,8 +23,11 @@ function mostrarMensaje(texto, tipo) {
     mensaje.style.display = "block";
 
     setTimeout(() => {
+
         mensaje.style.display = "none";
+
     }, 3000);
+
 }
 
 function guardarDatos() {
@@ -33,6 +36,7 @@ function guardarDatos() {
         "ecofiltros_actual",
         JSON.stringify(registros)
     );
+
 }
 
 function cargarDatos() {
@@ -56,7 +60,8 @@ function actualizarContador() {
     document.getElementById(
         "totalRegistros"
     ).textContent =
-        `Total: ${registros.length}`;
+    `Total: ${registros.length}`;
+
 }
 
 function mostrarRegistro(registro, index) {
@@ -84,6 +89,7 @@ function mostrarRegistro(registro, index) {
             "beforeend",
             fila
         );
+
 }
 
 function recargarTabla() {
@@ -107,6 +113,7 @@ function recargarTabla() {
     );
 
     actualizarContador();
+
 }
 
 function eliminarRegistro(codigo) {
@@ -116,29 +123,25 @@ function eliminarRegistro(codigo) {
             r => r.codigo === codigo
         );
 
-    if (indice === -1) {
-        return;
-    }
+    if (indice === -1) return;
 
-    registros.splice(
-        indice,
-        1
-    );
+    registros.splice(indice, 1);
 
     guardarDatos();
 
     recargarTabla();
+
 }
 
 function usarCodigoManual() {
 
     const codigo =
         document
-            .getElementById(
-                "codigoManual"
-            )
-            .value
-            .trim();
+        .getElementById(
+            "codigoManual"
+        )
+        .value
+        .trim();
 
     if (!codigo) {
 
@@ -169,13 +172,12 @@ function usarCodigoManual() {
         "Código ingresado manualmente.",
         "success"
     );
+
 }
 
 async function iniciarScanner() {
 
-    if (scannerActivo) {
-        return;
-    }
+    if (scannerActivo) return;
 
     try {
 
@@ -194,7 +196,7 @@ async function iniciarScanner() {
                 fps: 10,
                 qrbox: 250
             },
-            async (decodedText) => {
+            async(decodedText) => {
 
                 await html5QrCode.stop();
 
@@ -214,10 +216,12 @@ async function iniciarScanner() {
                     "Código leído correctamente",
                     "success"
                 );
+
             }
         );
 
-    } catch (error) {
+    }
+    catch(error){
 
         console.error(error);
 
@@ -227,283 +231,400 @@ async function iniciarScanner() {
             "No fue posible abrir la cámara",
             "error"
         );
+
     }
+
 }
 
-document
-    .getElementById("btnEscanear")
-    .addEventListener(
-        "click",
-        iniciarScanner
-    );
+/* =======================
+   BOTONES
+======================= */
 
 document
-    .getElementById("btnUsarCodigoManual")
-    .addEventListener(
-        "click",
-        usarCodigoManual
-    );
+.getElementById("btnEscanear")
+.addEventListener(
+    "click",
+    iniciarScanner
+);
 
 document
-    .getElementById("codigoManual")
-    .addEventListener(
-        "keypress",
-        (e) => {
+.getElementById("btnUsarCodigoManual")
+.addEventListener(
+    "click",
+    usarCodigoManual
+);
 
-            if (e.key === "Enter") {
+document
+.getElementById("codigoManual")
+.addEventListener(
+    "keypress",
+    (e)=>{
 
-                usarCodigoManual();
+        if(e.key === "Enter"){
 
-            }
+            usarCodigoManual();
 
         }
-    );
+
+    }
+);
 
 document
-    .getElementById("guardarFiltro")
-    .addEventListener(
-        "click",
-        () => {
+.getElementById("guardarFiltro")
+.addEventListener(
+"click",
+()=>{
 
-            if (!codigoPendiente) {
+    if(!codigoPendiente){
 
-                mostrarMensaje(
-                    "Primero escanee un filtro",
-                    "error"
-                );
+        mostrarMensaje(
+            "Primero escanee un filtro",
+            "error"
+        );
 
-                return;
-            }
+        return;
+    }
 
-            const duplicado =
-                registros.some(
-                    r =>
-                        r.codigo ===
-                        codigoPendiente
-                );
+    const duplicado =
+        registros.some(
+            r =>
+            r.codigo ===
+            codigoPendiente
+        );
 
-            if (duplicado) {
+    if(duplicado){
 
-                mostrarMensaje(
-                    "Código ya registrado",
-                    "error"
-                );
+        mostrarMensaje(
+            "Código ya registrado",
+            "error"
+        );
 
-                return;
-            }
+        return;
+    }
 
-            const registro = {
+    const registro = {
 
-                codigo:
-                    codigoPendiente,
+        codigo:
+            codigoPendiente,
 
-                token:
-                    document
-                        .getElementById(
-                            "token"
-                        )
-                        .value
-                        .trim(),
-
-                observacion:
-                    document
-                        .getElementById(
-                            "observacion"
-                        )
-                        .value
-                        .trim(),
-
-                fecha:
-                    new Date()
-                        .toLocaleString()
-
-            };
-
-            registros.push(
-                registro
-            );
-
-            guardarDatos();
-
-            recargarTabla();
-
+        token:
             document
-                .getElementById(
-                    "token"
-                )
-                .value = "";
+            .getElementById("token")
+            .value
+            .trim(),
 
+        observacion:
             document
-                .getElementById(
-                    "observacion"
-                )
-                .value = "";
+            .getElementById("observacion")
+            .value
+            .trim(),
 
-            codigoPendiente = "";
+        fecha:
+            new Date()
+            .toLocaleString()
 
-            document
-                .getElementById(
-                    "codigoActual"
-                )
-                .textContent =
-                "Sin lectura";
+    };
 
-            mostrarMensaje(
-                "Filtro guardado correctamente",
-                "success"
-            );
-
-        }
+    registros.push(
+        registro
     );
+
+    guardarDatos();
+
+    recargarTabla();
+
+    document
+    .getElementById(
+        "token"
+    )
+    .value = "";
+
+    document
+    .getElementById(
+        "observacion"
+    )
+    .value = "";
+
+    codigoPendiente = "";
+
+    document
+    .getElementById(
+        "codigoActual"
+    )
+    .textContent =
+    "Sin lectura";
+
+    mostrarMensaje(
+        "Filtro guardado correctamente",
+        "success"
+    );
+
+});
+/* =======================
+   NUEVA ENTREGA
+======================= */
 
 document
-    .getElementById("btnNuevaEntrega")
-    .addEventListener(
-        "click",
-        () => {
+.getElementById("btnNuevaEntrega")
+.addEventListener(
+"click",
+()=>{
 
-            if (
-                !confirm(
-                    "¿Desea limpiar la entrega actual?"
-                )
-            ) {
-                return;
-            }
+    if(
+        !confirm(
+            "¿Desea limpiar la entrega actual?"
+        )
+    ){
+        return;
+    }
 
-            registros.length = 0;
+    registros.length = 0;
 
-            localStorage.removeItem(
-                "ecofiltros_actual"
-            );
-
-            recargarTabla();
-
-            mostrarMensaje(
-                "Entrega reiniciada",
-                "success"
-            );
-
-        }
+    localStorage.removeItem(
+        "ecofiltros_actual"
     );
+
+    recargarTabla();
+
+    mostrarMensaje(
+        "Entrega reiniciada",
+        "success"
+    );
+
+});
+
+/* =======================
+   GENERAR PDF
+======================= */
 
 document
-    .getElementById("btnGenerarPDF")
-    .addEventListener(
-        "click",
-        () => {
+.getElementById("btnGenerarPDF")
+.addEventListener(
+"click",
+()=>{
 
-            try {
+    try{
 
-                if (
-                    registros.length === 0
-                ) {
+        if(registros.length === 0){
 
-                    alert(
-                        "No existen registros para exportar."
-                    );
+            alert(
+                "No existen registros para exportar."
+            );
 
-                    return;
-                }
-
-                const { jsPDF } =
-                    window.jspdf;
-
-                const doc =
-                    new jsPDF();
-
-                const cliente =
-                    document
-                        .getElementById(
-                            "cliente"
-                        )
-                        .value ||
-                    "No especificado";
-
-                const destino =
-                    document
-                        .getElementById(
-                            "destino"
-                        )
-                        .value;
-
-                const fecha =
-                    document
-                        .getElementById(
-                            "fechaEntrega"
-                        )
-                        .value;
-
-                doc.setFontSize(
-                    18
-                );
-
-                doc.text(
-                    "HOJA DE ENTREGA",
-                    70,
-                    15
-                );
-
-                doc.setFontSize(
-                    11
-                );
-
-                doc.text(
-                    `Cliente: ${cliente}`,
-                    15,
-                    30
-                );
-
-                doc.text(
-                    `Destino: ${destino}`,
-                    15,
-                    38
-                );
-
-                doc.text(
-                    `Fecha: ${fecha}`,
-                    140,
-                    30
-                );
-
-                doc.autoTable({
-
-                    startY: 50,
-
-                    head: [[
-                        "#",
-                        "Código",
-                        "Token",
-                        "Observación"
-                    ]],
-
-                    body:
-                        registros.map(
-                            (r, i) => [
-                                i + 1,
-                                r.codigo,
-                                r.token,
-                                r.observacion
-                            ]
-                        )
-
-                });
-
-                doc.save(
-                    `Entrega_${fecha}.pdf`
-                );
-
-            }
-            catch (error) {
-
-                console.error(
-                    error
-                );
-
-                alert(
-                    "Error al generar PDF."
-                );
-
-            }
-
+            return;
         }
-    );
+
+        const { jsPDF } =
+            window.jspdf;
+
+        const doc =
+            new jsPDF();
+
+        const cliente =
+            document
+            .getElementById(
+                "cliente"
+            )
+            .value || "";
+
+        const direccion =
+            document
+            .getElementById(
+                "direccion"
+            )
+            .value || "";
+
+        const destino =
+            document
+            .getElementById(
+                "destino"
+            )
+            .value;
+
+        const numeroEntrega =
+            document
+            .getElementById(
+                "numeroEntrega"
+            )
+            .value || "";
+
+        const fecha =
+            document
+            .getElementById(
+                "fechaEntrega"
+            )
+            .value;
+
+        doc.setFontSize(18);
+
+        doc.text(
+            "HOJA DE ENTREGA",
+            72,
+            15
+        );
+
+        doc.setFontSize(12);
+
+        doc.text(
+            "CONTROL DE ECOFILTROS",
+            63,
+            23
+        );
+
+        doc.setFontSize(10);
+
+        doc.text(
+            `Destino: ${destino}`,
+            15,
+            40
+        );
+
+        doc.text(
+            `Nombre del cliente o sucursal: ${cliente}`,
+            15,
+            48
+        );
+
+        doc.text(
+            `Dirección: ${direccion}`,
+            15,
+            56
+        );
+
+        doc.text(
+            `No. de entrega: ${numeroEntrega}`,
+            15,
+            64
+        );
+
+        doc.text(
+            `Fecha: ${fecha}`,
+            150,
+            64
+        );
+
+        doc.autoTable({
+
+            startY: 75,
+
+            head:[[
+                "No.",
+                "Token",
+                "Estado / observación",
+                "Código de barras",
+                "Modelo / línea"
+            ]],
+
+            body:
+
+            registros.map(
+                (r,i)=>[
+                    i + 1,
+                    r.token,
+                    r.observacion,
+                    r.codigo,
+                    "Colors"
+                ]
+            ),
+
+            styles:{
+                fontSize:9
+            },
+
+            headStyles:{
+                fillColor:[30,64,175]
+            }
+
+        });
+
+        const finalY =
+            doc.lastAutoTable.finalY;
+
+        doc.setFontSize(11);
+
+        doc.text(
+            "ENTREGA",
+            20,
+            finalY + 25
+        );
+
+        doc.text(
+            "RECIBE",
+            130,
+            finalY + 25
+        );
+
+        doc.text(
+            "Nombre:",
+            20,
+            finalY + 40
+        );
+
+        doc.line(
+            45,
+            finalY + 40,
+            100,
+            finalY + 40
+        );
+
+        doc.text(
+            "Distribuidora SHADDAI",
+            48,
+            finalY + 38
+        );
+
+        doc.text(
+            "Firma:",
+            20,
+            finalY + 55
+        );
+
+        doc.line(
+            35,
+            finalY + 55,
+            100,
+            finalY + 55
+        );
+
+        doc.text(
+            "Nombre:",
+            130,
+            finalY + 40
+        );
+
+        doc.line(
+            155,
+            finalY + 40,
+            195,
+            finalY + 40
+        );
+
+        doc.text(
+            "Firma:",
+            130,
+            finalY + 55
+        );
+
+        doc.line(
+            145,
+            finalY + 55,
+            195,
+            finalY + 55
+        );
+
+        doc.save(
+            `Entrega_${numeroEntrega || fecha}.pdf`
+        );
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        alert(
+            "Error al generar PDF."
+        );
+
+    }
+
+});

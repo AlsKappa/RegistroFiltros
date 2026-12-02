@@ -1,15 +1,28 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Control de Entrega de Ecofiltros</title>
 
-    <link rel="stylesheet" href="css/styles.css">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Control de Entrega de Ecofiltros
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="css/styles.css">
 
     <script src="https://unpkg.com/html5-qrcode"></script>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+
 </head>
 
 <body>
@@ -17,50 +30,117 @@
 <div class="container">
 
     <header>
-        <h1>HOJA DE ENTREGA DE ECOFILTROS</h1>
-        <p>Registro mediante código de barras</p>
+
+        <h1>
+            HOJA DE ENTREGA DE ECOFILTROS
+        </h1>
+
+        <p>
+            Registro mediante código de barras
+        </p>
+
     </header>
+
+    <!-- DATOS GENERALES -->
 
     <section class="card">
 
-        <h2>Datos Generales</h2>
+        <h2>
+            Datos Generales
+        </h2>
 
         <div class="form-grid">
 
             <div>
-                <label for="destino">Destino</label>
+
+                <label for="destino">
+                    Destino
+                </label>
+
                 <select id="destino">
-                    <option>Sucursal</option>
-                    <option selected>Cliente</option>
+
+                    <option>
+                        Sucursal
+                    </option>
+
+                    <option selected>
+                        Cliente
+                    </option>
+
                 </select>
+
             </div>
 
             <div>
-                <label for="cliente">Cliente</label>
+
+                <label for="cliente">
+                    Nombre del cliente o sucursal
+                </label>
+
                 <input
                     type="text"
                     id="cliente"
-                    placeholder="Nombre del cliente">
+                    placeholder="Ingrese nombre del cliente">
+
             </div>
 
             <div>
-                <label for="fechaEntrega">Fecha</label>
+
+                <label for="direccion">
+                    Dirección / Lugar de entrega
+                </label>
+
+                <input
+                    type="text"
+                    id="direccion"
+                    placeholder="Ej: Álamos, Villa Nueva">
+
+            </div>
+
+            <div>
+
+                <label for="numeroEntrega">
+                    Número de entrega
+                </label>
+
+                <input
+                    type="text"
+                    id="numeroEntrega"
+                    placeholder="001">
+
+            </div>
+
+            <div>
+
+                <label for="fechaEntrega">
+                    Fecha
+                </label>
+
                 <input
                     type="date"
                     id="fechaEntrega"
                     readonly>
+
             </div>
 
         </div>
 
     </section>
 
+    <!-- ESCANER -->
+
     <section class="card">
 
-        <h2>Escáner</h2>
+        <h2>
+            Escáner
+        </h2>
 
-        <button id="btnEscanear" type="button">
+        <button
+            id="btnEscanear"
+            type="button">
+
             Escanear Filtro
+
         </button>
 
         <div id="reader"></div>
@@ -68,13 +148,28 @@
         <div id="mensaje"></div>
 
         <div class="ultima-lectura">
-            <h3>Último código leído</h3>
-            <span id="codigoActual">Sin lectura</span>
+
+            <h3>
+                Último código leído
+            </h3>
+
+            <span id="codigoActual">
+
+                Sin lectura
+
+            </span>
+
         </div>
+
+        <!-- CARGA MANUAL -->
 
         <div class="manual-entry">
 
-            <h3>Ingreso Manual</h3>
+            <h3>
+
+                Ingreso Manual
+
+            </h3>
 
             <input
                 type="text"
@@ -91,30 +186,52 @@
 
         </div>
 
+        <!-- DATOS DEL FILTRO -->
+
         <div class="registro-form">
 
-            <label for="token">Token</label>
-            <input type="text" id="token">
+            <label for="token">
+                Token
+            </label>
 
-            <label for="observacion">Observación</label>
-            <input type="text" id="observacion">
+            <input
+                type="text"
+                id="token">
 
-            <button id="guardarFiltro" type="button">
+            <label for="observacion">
+                Estado / Observación
+            </label>
+
+            <input
+                type="text"
+                id="observacion">
+
+            <button
+                id="guardarFiltro"
+                type="button">
+
                 Guardar Filtro
+
             </button>
 
         </div>
 
     </section>
 
+    <!-- TABLA -->
+
     <section class="card">
 
         <div class="table-header">
 
-            <h2>Filtros Registrados</h2>
+            <h2>
+                Filtros Registrados
+            </h2>
 
             <span id="totalRegistros">
+
                 Total: 0
+
             </span>
 
         </div>
@@ -122,30 +239,63 @@
         <table>
 
             <thead>
-            <tr>
-                <th>#</th>
-                <th>Código</th>
-                <th>Token</th>
-                <th>Observación</th>
-                <th>Fecha</th>
-                <th>Acción</th>
-            </tr>
+
+                <tr>
+
+                    <th>
+                        #
+                    </th>
+
+                    <th>
+                        Código
+                    </th>
+
+                    <th>
+                        Token
+                    </th>
+
+                    <th>
+                        Observación
+                    </th>
+
+                    <th>
+                        Fecha
+                    </th>
+
+                    <th>
+                        Acción
+                    </th>
+
+                </tr>
+
             </thead>
 
-            <tbody id="tablaRegistros"></tbody>
+            <tbody id="tablaRegistros">
+
+            </tbody>
 
         </table>
 
     </section>
 
+    <!-- ACCIONES -->
+
     <section class="card acciones">
 
-        <button id="btnGenerarPDF" type="button">
+        <button
+            id="btnGenerarPDF"
+            type="button">
+
             Generar PDF
+
         </button>
 
-        <button id="btnNuevaEntrega" type="button">
+        <button
+            id="btnNuevaEntrega"
+            type="button">
+
             Nueva Entrega
+
         </button>
 
     </section>
@@ -155,4 +305,5 @@
 <script src="js/app.js"></script>
 
 </body>
+
 </html>
