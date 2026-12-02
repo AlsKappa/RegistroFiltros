@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 });
 
-function mostrarMensaje(texto, tipo){
+function mostrarMensaje(texto, tipo) {
 
     const mensaje =
         document.getElementById("mensaje");
@@ -27,7 +27,7 @@ function mostrarMensaje(texto, tipo){
     }, 3000);
 }
 
-function guardarDatos(){
+function guardarDatos() {
 
     localStorage.setItem(
         "ecofiltros_actual",
@@ -35,27 +35,31 @@ function guardarDatos(){
     );
 }
 
-function cargarDatos(){
+function cargarDatos() {
 
     const datos =
-        localStorage.getItem("ecofiltros_actual");
+        localStorage.getItem(
+            "ecofiltros_actual"
+        );
 
-    if(!datos) return;
+    if (!datos) return;
 
-    registros.push(...JSON.parse(datos));
+    registros.push(
+        ...JSON.parse(datos)
+    );
 
     recargarTabla();
 }
 
-function actualizarContador(){
+function actualizarContador() {
 
     document.getElementById(
         "totalRegistros"
     ).textContent =
-    `Total: ${registros.length}`;
+        `Total: ${registros.length}`;
 }
 
-function mostrarRegistro(registro,index){
+function mostrarRegistro(registro, index) {
 
     const fila = `
     <tr>
@@ -66,9 +70,9 @@ function mostrarRegistro(registro,index){
         <td>${registro.fecha}</td>
         <td>
             <button
-            class="delete-btn"
-            onclick="eliminarRegistro('${registro.codigo}')">
-            Eliminar
+                class="delete-btn"
+                onclick="eliminarRegistro('${registro.codigo}')">
+                Eliminar
             </button>
         </td>
     </tr>
@@ -82,7 +86,7 @@ function mostrarRegistro(registro,index){
         );
 }
 
-function recargarTabla(){
+function recargarTabla() {
 
     const tabla =
         document.getElementById(
@@ -92,46 +96,51 @@ function recargarTabla(){
     tabla.innerHTML = "";
 
     registros.forEach(
-        (registro,index)=>{
+        (registro, index) => {
+
             mostrarRegistro(
                 registro,
                 index + 1
             );
+
         }
     );
 
     actualizarContador();
 }
 
-function eliminarRegistro(codigo){
+function eliminarRegistro(codigo) {
 
     const indice =
         registros.findIndex(
             r => r.codigo === codigo
         );
 
-    if(indice === -1){
+    if (indice === -1) {
         return;
     }
 
-    registros.splice(indice,1);
+    registros.splice(
+        indice,
+        1
+    );
 
     guardarDatos();
 
     recargarTabla();
 }
 
-function usarCodigoManual(){
+function usarCodigoManual() {
 
     const codigo =
         document
-        .getElementById(
-            "codigoManual"
-        )
-        .value
-        .trim();
+            .getElementById(
+                "codigoManual"
+            )
+            .value
+            .trim();
 
-    if(!codigo){
+    if (!codigo) {
 
         mostrarMensaje(
             "Ingrese un código.",
@@ -162,14 +171,13 @@ function usarCodigoManual(){
     );
 }
 
-async function iniciarScanner(){
+async function iniciarScanner() {
 
-    if(scannerActivo){
-
+    if (scannerActivo) {
         return;
     }
 
-    try{
+    try {
 
         html5QrCode =
             new Html5Qrcode(
@@ -180,13 +188,13 @@ async function iniciarScanner(){
 
         await html5QrCode.start(
             {
-                facingMode:"environment"
+                facingMode: "environment"
             },
             {
-                fps:10,
-                qrbox:250
+                fps: 10,
+                qrbox: 250
             },
-            async(decodedText)=>{
+            async (decodedText) => {
 
                 await html5QrCode.stop();
 
@@ -209,7 +217,7 @@ async function iniciarScanner(){
             }
         );
 
-    }catch(error){
+    } catch (error) {
 
         console.error(error);
 
@@ -223,134 +231,279 @@ async function iniciarScanner(){
 }
 
 document
-.getElementById("btnEscanear")
-.addEventListener(
-    "click",
-    iniciarScanner
-);
+    .getElementById("btnEscanear")
+    .addEventListener(
+        "click",
+        iniciarScanner
+    );
 
 document
-.getElementById("btnUsarCodigoManual")
-.addEventListener(
-    "click",
-    usarCodigoManual
-);
+    .getElementById("btnUsarCodigoManual")
+    .addEventListener(
+        "click",
+        usarCodigoManual
+    );
 
 document
-.getElementById("codigoManual")
-.addEventListener(
-    "keypress",
-    (e)=>{
+    .getElementById("codigoManual")
+    .addEventListener(
+        "keypress",
+        (e) => {
 
-        if(e.key === "Enter"){
+            if (e.key === "Enter") {
 
-            usarCodigoManual();
+                usarCodigoManual();
+
+            }
 
         }
-
-    }
-);
+    );
 
 document
-.getElementById("guardarFiltro")
-.addEventListener(
-"click",
-()=>{
+    .getElementById("guardarFiltro")
+    .addEventListener(
+        "click",
+        () => {
 
-    if(!codigoPendiente){
+            if (!codigoPendiente) {
 
-        mostrarMensaje(
-            "Primero escanee un filtro",
-            "error"
-        );
+                mostrarMensaje(
+                    "Primero escanee un filtro",
+                    "error"
+                );
 
-        return;
-    }
+                return;
+            }
 
-    const duplicado =
-        registros.some(
-            r => r.codigo === codigoPendiente
-        );
+            const duplicado =
+                registros.some(
+                    r =>
+                        r.codigo ===
+                        codigoPendiente
+                );
 
-    if(duplicado){
+            if (duplicado) {
 
-        mostrarMensaje(
-            "Código ya registrado",
-            "error"
-        );
+                mostrarMensaje(
+                    "Código ya registrado",
+                    "error"
+                );
 
-        return;
-    }
+                return;
+            }
 
-    const registro = {
+            const registro = {
 
-        codigo:
-            codigoPendiente,
+                codigo:
+                    codigoPendiente,
 
-        token:
+                token:
+                    document
+                        .getElementById(
+                            "token"
+                        )
+                        .value
+                        .trim(),
+
+                observacion:
+                    document
+                        .getElementById(
+                            "observacion"
+                        )
+                        .value
+                        .trim(),
+
+                fecha:
+                    new Date()
+                        .toLocaleString()
+
+            };
+
+            registros.push(
+                registro
+            );
+
+            guardarDatos();
+
+            recargarTabla();
+
             document
-            .getElementById("token")
-            .value
-            .trim(),
+                .getElementById(
+                    "token"
+                )
+                .value = "";
 
-        observacion:
             document
-            .getElementById("observacion")
-            .value
-            .trim(),
+                .getElementById(
+                    "observacion"
+                )
+                .value = "";
 
-        fecha:
-            new Date()
-            .toLocaleString()
+            codigoPendiente = "";
 
-    };
+            document
+                .getElementById(
+                    "codigoActual"
+                )
+                .textContent =
+                "Sin lectura";
 
-    registros.push(registro);
+            mostrarMensaje(
+                "Filtro guardado correctamente",
+                "success"
+            );
 
-    guardarDatos();
-
-    recargarTabla();
-
-    document.getElementById("token").value = "";
-    document.getElementById("observacion").value = "";
-
-    codigoPendiente = "";
-
-    document.getElementById(
-        "codigoActual"
-    ).textContent =
-    "Sin lectura";
-
-    mostrarMensaje(
-        "Filtro guardado correctamente",
-        "success"
+        }
     );
-
-});
 
 document
-.getElementById("btnNuevaEntrega")
-.addEventListener(
-"click",
-()=>{
+    .getElementById("btnNuevaEntrega")
+    .addEventListener(
+        "click",
+        () => {
 
-    if(!confirm(
-        "¿Desea limpiar la entrega actual?"
-    )){
-        return;
-    }
+            if (
+                !confirm(
+                    "¿Desea limpiar la entrega actual?"
+                )
+            ) {
+                return;
+            }
 
-    registros.length = 0;
+            registros.length = 0;
 
-    localStorage.removeItem(
-        "ecofiltros_actual"
+            localStorage.removeItem(
+                "ecofiltros_actual"
+            );
+
+            recargarTabla();
+
+            mostrarMensaje(
+                "Entrega reiniciada",
+                "success"
+            );
+
+        }
     );
 
-    recargarTabla();
+document
+    .getElementById("btnGenerarPDF")
+    .addEventListener(
+        "click",
+        () => {
 
-    mostrarMensaje(
-        "Entrega reiniciada",
-        "success"
+            try {
+
+                if (
+                    registros.length === 0
+                ) {
+
+                    alert(
+                        "No existen registros para exportar."
+                    );
+
+                    return;
+                }
+
+                const { jsPDF } =
+                    window.jspdf;
+
+                const doc =
+                    new jsPDF();
+
+                const cliente =
+                    document
+                        .getElementById(
+                            "cliente"
+                        )
+                        .value ||
+                    "No especificado";
+
+                const destino =
+                    document
+                        .getElementById(
+                            "destino"
+                        )
+                        .value;
+
+                const fecha =
+                    document
+                        .getElementById(
+                            "fechaEntrega"
+                        )
+                        .value;
+
+                doc.setFontSize(
+                    18
+                );
+
+                doc.text(
+                    "HOJA DE ENTREGA",
+                    70,
+                    15
+                );
+
+                doc.setFontSize(
+                    11
+                );
+
+                doc.text(
+                    `Cliente: ${cliente}`,
+                    15,
+                    30
+                );
+
+                doc.text(
+                    `Destino: ${destino}`,
+                    15,
+                    38
+                );
+
+                doc.text(
+                    `Fecha: ${fecha}`,
+                    140,
+                    30
+                );
+
+                doc.autoTable({
+
+                    startY: 50,
+
+                    head: [[
+                        "#",
+                        "Código",
+                        "Token",
+                        "Observación"
+                    ]],
+
+                    body:
+                        registros.map(
+                            (r, i) => [
+                                i + 1,
+                                r.codigo,
+                                r.token,
+                                r.observacion
+                            ]
+                        )
+
+                });
+
+                doc.save(
+                    `Entrega_${fecha}.pdf`
+                );
+
+            }
+            catch (error) {
+
+                console.error(
+                    error
+                );
+
+                alert(
+                    "Error al generar PDF."
+                );
+
+            }
+
+        }
     );
-
-});
