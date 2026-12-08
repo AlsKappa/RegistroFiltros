@@ -32,11 +32,11 @@
     <header>
 
         <h1>
-            HOJA DE ENTREGA DE ECOFILTROS
+            Hoja de Entrega de Ecofiltros
         </h1>
 
         <p>
-            Registro mediante código de barras
+            Registro de entregas mediante código de barras
         </p>
 
     </header>
@@ -46,61 +46,15 @@
     <section class="card">
 
         <h2>
-            Datos Generales
+            Información de la Entrega
         </h2>
 
         <div class="form-grid">
 
             <div>
 
-                <label for="destino">
-                    Destino
-                </label>
-
-                <select id="destino">
-
-                    <option>
-                        Sucursal
-                    </option>
-
-                    <option selected>
-                        Cliente
-                    </option>
-
-                </select>
-
-            </div>
-
-            <div>
-
-                <label for="cliente">
-                    Nombre del cliente o sucursal
-                </label>
-
-                <input
-                    type="text"
-                    id="cliente"
-                    placeholder="Ingrese nombre del cliente">
-
-            </div>
-
-            <div>
-
-                <label for="direccion">
-                    Dirección / Lugar de entrega
-                </label>
-
-                <input
-                    type="text"
-                    id="direccion"
-                    placeholder="Ej: Álamos, Villa Nueva">
-
-            </div>
-
-            <div>
-
                 <label for="numeroEntrega">
-                    Número de entrega
+                    No. de Entrega
                 </label>
 
                 <input
@@ -123,23 +77,69 @@
 
             </div>
 
+            <div>
+
+                <label for="destino">
+                    Destino
+                </label>
+
+                <select id="destino">
+
+                    <option>
+                        Cliente
+                    </option>
+
+                    <option>
+                        Sucursal
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div>
+
+                <label for="cliente">
+                    Cliente / Sucursal
+                </label>
+
+                <input
+                    type="text"
+                    id="cliente"
+                    placeholder="Nombre del cliente">
+
+            </div>
+
+            <div class="full-width">
+
+                <label for="direccion">
+                    Lugar de entrega
+                </label>
+
+                <input
+                    type="text"
+                    id="direccion"
+                    placeholder="Villa Nueva, Álamos, etc.">
+
+            </div>
+
         </div>
 
     </section>
 
-    <!-- ESCANER -->
+    <!-- ESCANEO -->
 
     <section class="card">
 
         <h2>
-            Escáner
+            Captura de Filtros
         </h2>
 
         <button
             id="btnEscanear"
             type="button">
 
-            Escanear Filtro
+            Escanear Código
 
         </button>
 
@@ -150,7 +150,7 @@
         <div class="ultima-lectura">
 
             <h3>
-                Último código leído
+                Código Actual
             </h3>
 
             <span id="codigoActual">
@@ -161,20 +161,18 @@
 
         </div>
 
-        <!-- CARGA MANUAL -->
+        <!-- INGRESO MANUAL -->
 
         <div class="manual-entry">
 
             <h3>
-
                 Ingreso Manual
-
             </h3>
 
             <input
                 type="text"
                 id="codigoManual"
-                placeholder="Ej: LM056790090126">
+                placeholder="LX366640291026">
 
             <button
                 id="btnUsarCodigoManual"
@@ -198,13 +196,33 @@
                 type="text"
                 id="token">
 
-            <label for="observacion">
-                Estado / Observación
+            <label for="estado">
+                Estado
             </label>
 
-            <input
-                type="text"
-                id="observacion">
+            <select id="estado">
+
+                <option>
+                    Entregado
+                </option>
+
+                <option>
+                    Pendiente
+                </option>
+
+                <option>
+                    Defectuoso
+                </option>
+
+            </select>
+
+            <label for="observacion">
+                Observación
+            </label>
+
+            <textarea
+                id="observacion"
+                rows="3"></textarea>
 
             <button
                 id="guardarFiltro"
@@ -236,45 +254,37 @@
 
         </div>
 
-        <table>
+        <div class="table-responsive">
 
-            <thead>
+            <table>
+
+                <thead>
 
                 <tr>
 
-                    <th>
-                        #
-                    </th>
+                    <th>#</th>
 
-                    <th>
-                        Código
-                    </th>
+                    <th>Código</th>
 
-                    <th>
-                        Token
-                    </th>
+                    <th>Token</th>
 
-                    <th>
-                        Observación
-                    </th>
+                    <th>Estado</th>
 
-                    <th>
-                        Fecha
-                    </th>
+                    <th>Observación</th>
 
-                    <th>
-                        Acción
-                    </th>
+                    <th>Acción</th>
 
                 </tr>
 
-            </thead>
+                </thead>
 
-            <tbody id="tablaRegistros">
+                <tbody id="tablaRegistros">
 
-            </tbody>
+                </tbody>
 
-        </table>
+            </table>
+
+        </div>
 
     </section>
 
