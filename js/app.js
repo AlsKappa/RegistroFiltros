@@ -471,183 +471,259 @@ function nuevaEntrega(){
    GENERAR PDF
 ========================== */
 
+function formatearFecha(iso){
+
+    if(!iso){
+        return "";
+    }
+
+    const [a, m, d] = iso.split("-");
+
+    return `${d}/${m}/${a}`;
+
+}
+
 function generarPDF(){
 
-    if(
-        registros.length === 0
-    ){
+    if(registros.length === 0){
 
-        alert(
-            "No hay registros."
-        );
+        alert("No hay registros.");
 
         return;
     }
 
-    const { jsPDF } =
-        window.jspdf;
+    const { jsPDF } = window.jspdf;
 
-    const doc =
-        new jsPDF();
+    // Carta, en puntos (612 x 792)
+    const doc = new jsPDF({
+        unit: "pt",
+        format: "letter"
+    });
 
-    const cliente =
-    document
-    .getElementById(
-        "cliente"
-    )
-    .value;
+    const valor = id =>
+        document.getElementById(id).value.trim();
 
-    const direccion =
-    document
-    .getElementById(
-        "direccion"
-    )
-    .value;
+    const cliente = valor("cliente");
+    const fecha   = formatearFecha(valor("fechaEntrega"));
 
-    const destino =
-    document
-    .getElementById(
-        "destino"
-    )
-    .value;
+    const COLOR_TEXTO   = [30, 41, 59];
+    const COLOR_LINEA   = [148, 163, 184];
+    const COLOR_HEADER  = [238, 242, 247];
 
-    const numeroEntrega =
-    document
-    .getElementById(
-        "numeroEntrega"
-    )
-    .value;
+    const MARGEN_IZQ = 36;
+    const MARGEN_DER = 576;
 
-    const fecha =
-    document
-    .getElementById(
-        "fechaEntrega"
-    )
-    .value;
+    /* ---------- Utilidades de dibujo ---------- */
 
-    doc.setFontSize(
-        18
+    // Texto sobre una línea (campo para llenar)
+    function campo(texto, x1, x2, y){
+
+        doc.setDrawColor(...COLOR_LINEA);
+        doc.setLineWidth(0.6);
+        doc.line(x1, y, x2, y);
+
+        if(texto){
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9);
+            doc.setTextColor(...COLOR_TEXTO);
+            doc.text(String(texto), x1 + 4, y - 3);
+        }
+
+    }
+
+    function checkbox(x, y, marcado){
+
+        doc.setDrawColor(...COLOR_TEXTO);
+        doc.setLineWidth(0.6);
+        doc.rect(x, y, 9, 9);
+
+        if(marcado){
+            doc.setLineWidth(1.2);
+            doc.line(x + 1.8, y + 1.8, x + 7.2, y + 7.2);
+            doc.line(x + 7.2, y + 1.8, x + 1.8, y + 7.2);
+        }
+
+    }
+
+    /* ---------- Encabezado ---------- */
+
+    const logoW = 160;
+    const logoH = logoW / LOGO_RATIO;
+
+    doc.addImage(
+        LOGO_BASE64,
+        "JPEG",
+        MARGEN_IZQ,
+        29,
+        logoW,
+        logoH
     );
 
-    doc.text(
-        "HOJA DE ENTREGA DE ECOFILTROS",
-        35,
-        18
-    );
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(24);
+    doc.setTextColor(...COLOR_TEXTO);
+    doc.text("HOJA DE ENTREGA", 232, 50);
 
-    doc.setFontSize(
-        11
-    );
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.text("CONTROL DE ECOFILTROS", 232, 74);
 
-    doc.text(
-        `No. Entrega: ${numeroEntrega}`,
-        15,
-        35
-    );
+    doc.setFontSize(9);
+    doc.text("No. de entrega:", 232, 91);
+    campo("", 309, 406, 93);
 
-    doc.text(
-        `Fecha: ${fecha}`,
-        140,
-        35
-    );
+    doc.text("Fecha:", 426, 91);
+    campo(fecha, 461, MARGEN_DER, 93);
 
-    doc.text(
-        `Destino: ${destino}`,
-        15,
-        45
-    );
+    // Línea separadora
+    doc.setDrawColor(...COLOR_LINEA);
+    doc.setLineWidth(0.6);
+    doc.line(MARGEN_IZQ, 110, MARGEN_DER, 110);
 
-    doc.text(
-        `Cliente: ${cliente}`,
-        15,
-        55
-    );
+    /* ---------- Destino ---------- */
 
-    doc.text(
-        `Lugar: ${direccion}`,
-        15,
-        65
-    );
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.text("Destino:", MARGEN_IZQ, 132);
 
-    doc.autoTable({
+    doc.setFont("helvetica", "normal");
 
-        startY: 80,
+    checkbox(97, 123, false);
+    doc.text("Sucursal", 112, 132);
 
-        head:[[
-            "No.",
-            "Código",
-            "Token",
-            "Estado",
-            "Observación"
-        ]],
+    checkbox(203, 123, false);
+    doc.text("Cliente", 218, 132);
 
-        body:
+    doc.text("Nombre del cliente o sucursal:", MARGEN_IZQ, 158);
+    campo(cliente, 230, 527, 161);
 
-        registros.map(
-            (
-                r,
-                i
-            ) => [
+    doc.text("Dirección:", MARGEN_IZQ, 186);
+    campo("", 149, 516, 189);
 
-                i + 1,
+    /* ---------- Tabla ---------- */
 
-                r.codigo,
+    const FILAS_MINIMAS = 15;
 
-                r.token,
+    const cuerpo = registros.map((r, i) => {
 
-                r.estado,
+        const estadoObs = [r.estado, r.observacion]
+            .filter(Boolean)
+            .join(" - ");
 
-                r.observacion
-
-            ]
-        )
+        return [
+            i + 1,
+            "Unidad filtrante",
+            r.codigo,
+            r.token,
+            estadoObs
+        ];
 
     });
 
-    const finalY =
-        doc.lastAutoTable.finalY;
+    // Completa con filas vacías para que la hoja se vea como el formato
+    while(cuerpo.length < FILAS_MINIMAS){
+        cuerpo.push(["", "", "", "", ""]);
+    }
 
-    doc.text(
-        "ENTREGA",
-        25,
-        finalY + 25
-    );
+    doc.autoTable({
 
-    doc.text(
-        "RECIBE",
-        130,
-        finalY + 25
-    );
+        startY: 206,
 
-    doc.line(
-        20,
-        finalY + 45,
-        90,
-        finalY + 45
-    );
+        margin: {
+            left: 34,
+            right: 34,
+            top: 40,
+            bottom: 40
+        },
 
-    doc.line(
-        120,
-        finalY + 45,
-        190,
-        finalY + 45
-    );
+        tableWidth: 544,
 
-    doc.text(
-        "Firma",
-        50,
-        finalY + 52
-    );
+        head: [[
+            "No.",
+            "Modelo / línea",
+            "Código de barras",
+            "Token",
+            "Estado / observación"
+        ]],
 
-    doc.text(
-        "Firma",
-        150,
-        finalY + 52
-    );
+        body: cuerpo,
 
-    doc.save(
-        `Entrega_${numeroEntrega}.pdf`
-    );
+        theme: "grid",
+
+        styles: {
+            font: "helvetica",
+            fontSize: 9,
+            textColor: COLOR_TEXTO,
+            lineColor: COLOR_LINEA,
+            lineWidth: 0.5,
+            cellPadding: { top: 4, bottom: 4, left: 8, right: 6 },
+            valign: "middle",
+            minCellHeight: 29
+        },
+
+        headStyles: {
+            fillColor: COLOR_HEADER,
+            textColor: COLOR_TEXTO,
+            fontStyle: "bold",
+            minCellHeight: 33
+        },
+
+        columnStyles: {
+            0: { cellWidth: 34 },
+            1: { cellWidth: 143 },
+            2: { cellWidth: 130 },
+            3: { cellWidth: 81 },
+            4: { cellWidth: 156 }
+        }
+
+    });
+
+    /* ---------- Firmas ---------- */
+
+    const finalY = doc.lastAutoTable.finalY;
+
+    // Posición fija al pie si la tabla es corta; si no, justo debajo de la tabla
+    let y = Math.max(697, finalY + 23);
+
+    // Si el bloque de firmas ya no cabe en la hoja, pasa a una nueva
+    if(y + 55 > 770){
+
+        doc.addPage();
+
+        y = 80;
+
+    }
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.setTextColor(...COLOR_TEXTO);
+    doc.text("ENTREGA", MARGEN_IZQ, y);
+    doc.text("RECIBE", 323, y);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+
+    doc.text("Nombre:", MARGEN_IZQ, y + 24);
+    campo("Distribuidora SHADDAI", 97, 261, y + 26);
+
+    doc.text("Sello:", 323, y + 24);
+    campo("", 395, 551, y + 26);
+
+    doc.text("Firma:", MARGEN_IZQ, y + 49);
+    campo("", 97, 261, y + 51);
+
+    doc.text("Firma:", 323, y + 49);
+    campo("", 385, 551, y + 51);
+
+    const nombreArchivo =
+        `Hoja de entrega ${cliente} ${fecha.replace(/\//g, "-")}`
+        .replace(/[\\/:*?"<>|]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    doc.setProperties({ title: nombreArchivo });
+
+    doc.save(`${nombreArchivo}.pdf`);
 
 }
 
