@@ -18,12 +18,12 @@ document.addEventListener(
     "DOMContentLoaded",
     () => {
 
-        document.getElementById(
-            "fechaEntrega"
-        ).value =
-        new Date()
-        .toISOString()
-        .split("T")[0];
+        const hoy = new Date();
+
+        document.getElementById("fechaEntrega").value =
+            `${hoy.getFullYear()}-` +
+            `${String(hoy.getMonth() + 1).padStart(2, "0")}-` +
+            `${String(hoy.getDate()).padStart(2, "0")}`;
 
         cargarEntrega();
 
@@ -123,9 +123,9 @@ function mostrarRegistro(
 
             <td>${registro.codigo}</td>
 
-            <td>${registro.token}</td>
+            <td>${registro.modelo || ""}</td>
 
-            <td>${registro.estado}</td>
+            <td>${registro.token}</td>
 
             <td>${registro.observacion}</td>
 
@@ -352,6 +352,22 @@ function guardarFiltro(){
         return;
     }
 
+    const modeloElegido =
+        document
+        .getElementById("modelo")
+        .value
+        .trim();
+
+    if(!modeloElegido){
+
+        mostrarMensaje(
+            "Seleccione el modelo / línea.",
+            "error"
+        );
+
+        return;
+    }
+
     const duplicado =
         registros.some(
             r =>
@@ -376,10 +392,7 @@ function guardarFiltro(){
 
 
         modelo:
-            document
-            .getElementById("modelo")
-            .value
-            .trim() || "Mazari",
+            modeloElegido,
 
         token:
         document
@@ -389,7 +402,7 @@ function guardarFiltro(){
         .value
         .trim(),
 
-        estado: " ",
+        estado: "",
 
         observacion:
         document
@@ -597,12 +610,12 @@ function generarPDF(){
     const cuerpo = registros.map((r, i) => {
 
         const estadoObs = [r.estado, r.observacion]
-            .filter(Boolean)
+            .filter(x => x && x.trim())
             .join(" - ");
 
         return [
             i + 1,
-            "Unidad filtrante",
+            r.modelo || "",
             r.codigo,
             r.token,
             estadoObs
