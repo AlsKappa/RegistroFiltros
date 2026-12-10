@@ -374,6 +374,13 @@ function guardarFiltro(){
         codigo:
             codigoPendiente,
 
+
+        modelo:
+            document
+            .getElementById("modelo")
+            .value
+            .trim() || "Mazari",
+
         token:
         document
         .getElementById(
