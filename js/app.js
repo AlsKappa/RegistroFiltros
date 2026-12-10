@@ -563,160 +563,182 @@ function generarPDF(){
 
     }
 
-    /* ---------- Encabezado ---------- */
+    /* ---------- Bloques que se repiten en cada hoja ---------- */
 
-    const logoW = 160;
-    const logoH = logoW / LOGO_RATIO;
+    const FILAS_POR_HOJA = 17;
 
-    doc.addImage(
-        LOGO_BASE64,
-        "JPEG",
-        MARGEN_IZQ,
-        29,
-        logoW,
-        logoH
+    const totalHojas = Math.max(
+        1,
+        Math.ceil(registros.length / FILAS_POR_HOJA)
     );
 
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(24);
-    doc.setTextColor(...COLOR_TEXTO);
-    doc.text("HOJA DE ENTREGA", 232, 50);
+    function dibujarEncabezado(numHoja){
 
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
-    doc.text("CONTROL DE ECOFILTROS", 232, 74);
+        const logoW = 160;
+        const logoH = logoW / LOGO_RATIO;
 
-    doc.setFontSize(9);
-    doc.text("Fecha:", 426, 91);
-    campo(fecha, 461, MARGEN_DER, 93);
+        doc.addImage(
+            LOGO_BASE64,
+            "JPEG",
+            MARGEN_IZQ,
+            29,
+            logoW,
+            logoH
+        );
 
-    // Línea separadora
-    doc.setDrawColor(...COLOR_LINEA);
-    doc.setLineWidth(0.6);
-    doc.line(MARGEN_IZQ, 110, MARGEN_DER, 110);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(24);
+        doc.setTextColor(...COLOR_TEXTO);
+        doc.text("HOJA DE ENTREGA", 232, 50);
 
-    /* ---------- Lugar de entrega ---------- */
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+        doc.text("CONTROL DE ECOFILTROS", 232, 74);
 
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
-    doc.setTextColor(...COLOR_TEXTO);
-    doc.text("Lugar de entrega:", MARGEN_IZQ, 134);
-    campo(cliente, 124, MARGEN_DER, 137);
+        doc.setFontSize(9);
+        doc.text("Fecha:", 426, 91);
+        campo(fecha, 461, MARGEN_DER, 93);
 
-    /* ---------- Tabla ---------- */
+        // Número de hoja (esquina superior derecha)
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        doc.text(
+            `Hoja ${numHoja}/${totalHojas}`,
+            MARGEN_DER,
+            22,
+            { align: "right" }
+        );
 
-    const FILAS_MINIMAS = 16;
+        // Línea separadora
+        doc.setDrawColor(...COLOR_LINEA);
+        doc.setLineWidth(0.6);
+        doc.line(MARGEN_IZQ, 110, MARGEN_DER, 110);
 
-    const cuerpo = registros.map((r, i) => {
+        // Lugar de entrega
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        doc.setTextColor(...COLOR_TEXTO);
+        doc.text("Lugar de entrega:", MARGEN_IZQ, 134);
+        campo(cliente, 124, MARGEN_DER, 137);
 
-        const estadoObs = [r.estado, r.observacion]
-            .filter(x => x && x.trim())
-            .join(" - ");
-
-        return [
-            i + 1,
-            r.modelo || "",
-            r.codigo,
-            r.token,
-            estadoObs
-        ];
-
-    });
-
-    // Completa con filas vacías para que la hoja se vea como el formato
-    while(cuerpo.length < FILAS_MINIMAS){
-        cuerpo.push(["", "", "", "", ""]);
     }
 
-    doc.autoTable({
+    function dibujarFirmas(y){
 
-        startY: 160,
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(10);
+        doc.setTextColor(...COLOR_TEXTO);
+        doc.text("ENTREGA", MARGEN_IZQ, y);
+        doc.text("RECIBE", 323, y);
 
-        margin: {
-            left: 34,
-            right: 34,
-            top: 40,
-            bottom: 40
-        },
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
 
-        tableWidth: 544,
+        doc.text("Nombre:", MARGEN_IZQ, y + 24);
+        campo("Distribuidora SHADDAI", 97, 261, y + 26);
 
-        head: [[
-            "No.",
-            "Modelo / línea",
-            "Código de barras",
-            "Token",
-            "Estado / observación"
-        ]],
+        doc.text("Sello:", 323, y + 24);
+        campo("", 395, 551, y + 26);
 
-        body: cuerpo,
+        doc.text("Firma:", MARGEN_IZQ, y + 49);
+        campo("", 97, 261, y + 51);
 
-        theme: "grid",
+        doc.text("Firma:", 323, y + 49);
+        campo("", 385, 551, y + 51);
 
-        styles: {
-            font: "helvetica",
-            fontSize: 9,
-            textColor: COLOR_TEXTO,
-            lineColor: COLOR_LINEA,
-            lineWidth: 0.5,
-            cellPadding: { top: 4, bottom: 4, left: 8, right: 6 },
-            valign: "middle",
-            minCellHeight: 29
-        },
+    }
 
-        headStyles: {
-            fillColor: COLOR_HEADER,
-            textColor: COLOR_TEXTO,
-            fontStyle: "bold",
-            minCellHeight: 33
-        },
+    /* ---------- Una hoja por cada bloque de filtros ---------- */
 
-        columnStyles: {
-            0: { cellWidth: 34 },
-            1: { cellWidth: 143 },
-            2: { cellWidth: 130 },
-            3: { cellWidth: 81 },
-            4: { cellWidth: 156 }
+    for(let hoja = 0; hoja < totalHojas; hoja++){
+
+        if(hoja > 0){
+            doc.addPage();
         }
 
-    });
+        dibujarEncabezado(hoja + 1);
 
-    /* ---------- Firmas ---------- */
+        const inicio = hoja * FILAS_POR_HOJA;
 
-    const finalY = doc.lastAutoTable.finalY;
+        const cuerpo = registros
+            .slice(inicio, inicio + FILAS_POR_HOJA)
+            .map((r, i) => {
 
-    // Posición fija al pie si la tabla es corta; si no, justo debajo de la tabla
-    let y = Math.max(697, finalY + 23);
+                const estadoObs = [r.estado, r.observacion]
+                    .filter(x => x && x.trim())
+                    .join(" - ");
 
-    // Si el bloque de firmas ya no cabe en la hoja, pasa a una nueva
-    if(y + 55 > 770){
+                return [
+                    inicio + i + 1,
+                    r.modelo || "",
+                    r.codigo,
+                    r.token,
+                    estadoObs
+                ];
 
-        doc.addPage();
+            });
 
-        y = 80;
+        // Completa con filas vacías para que todas las hojas se vean igual
+        while(cuerpo.length < FILAS_POR_HOJA){
+            cuerpo.push(["", "", "", "", ""]);
+        }
+
+        doc.autoTable({
+
+            startY: 160,
+
+            margin: {
+                left: 34,
+                right: 34,
+                top: 40,
+                bottom: 40
+            },
+
+            tableWidth: 544,
+
+            head: [[
+                "No.",
+                "Modelo / línea",
+                "Código de barras",
+                "Token",
+                "Estado / observación"
+            ]],
+
+            body: cuerpo,
+
+            theme: "grid",
+
+            styles: {
+                font: "helvetica",
+                fontSize: 9,
+                textColor: COLOR_TEXTO,
+                lineColor: COLOR_LINEA,
+                lineWidth: 0.5,
+                cellPadding: { top: 4, bottom: 4, left: 8, right: 6 },
+                valign: "middle",
+                minCellHeight: 28
+            },
+
+            headStyles: {
+                fillColor: COLOR_HEADER,
+                textColor: COLOR_TEXTO,
+                fontStyle: "bold",
+                minCellHeight: 33
+            },
+
+            columnStyles: {
+                0: { cellWidth: 34 },
+                1: { cellWidth: 143 },
+                2: { cellWidth: 130 },
+                3: { cellWidth: 81 },
+                4: { cellWidth: 156 }
+            }
+
+        });
+
+        dibujarFirmas(697);
 
     }
-
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
-    doc.setTextColor(...COLOR_TEXTO);
-    doc.text("ENTREGA", MARGEN_IZQ, y);
-    doc.text("RECIBE", 323, y);
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
-
-    doc.text("Nombre:", MARGEN_IZQ, y + 24);
-    campo("Distribuidora SHADDAI", 97, 261, y + 26);
-
-    doc.text("Sello:", 323, y + 24);
-    campo("", 395, 551, y + 26);
-
-    doc.text("Firma:", MARGEN_IZQ, y + 49);
-    campo("", 97, 261, y + 51);
-
-    doc.text("Firma:", 323, y + 49);
-    campo("", 385, 551, y + 51);
 
     const nombreArchivo =
         `Hoja de entrega ${cliente} ${fecha.replace(/\//g, "-")}`
