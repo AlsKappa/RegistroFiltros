@@ -483,6 +483,23 @@ function formatearFecha(iso){
 
 }
 
+function obtenerLugarEntrega(){
+
+    const select = document.getElementById("cliente");
+
+    if(select.value === "__otro__"){
+
+        return document
+            .getElementById("clienteOtro")
+            .value
+            .trim();
+
+    }
+
+    return select.value.trim();
+
+}
+
 function generarPDF(){
 
     if(registros.length === 0){
@@ -503,7 +520,7 @@ function generarPDF(){
     const valor = id =>
         document.getElementById(id).value.trim();
 
-    const cliente = valor("cliente");
+    const cliente = obtenerLugarEntrega();
     const fecha   = formatearFecha(valor("fechaEntrega"));
 
     const COLOR_TEXTO   = [30, 41, 59];
@@ -527,20 +544,6 @@ function generarPDF(){
             doc.setFontSize(9);
             doc.setTextColor(...COLOR_TEXTO);
             doc.text(String(texto), x1 + 4, y - 3);
-        }
-
-    }
-
-    function checkbox(x, y, marcado){
-
-        doc.setDrawColor(...COLOR_TEXTO);
-        doc.setLineWidth(0.6);
-        doc.rect(x, y, 9, 9);
-
-        if(marcado){
-            doc.setLineWidth(1.2);
-            doc.line(x + 1.8, y + 1.8, x + 7.2, y + 7.2);
-            doc.line(x + 7.2, y + 1.8, x + 1.8, y + 7.2);
         }
 
     }
@@ -569,9 +572,6 @@ function generarPDF(){
     doc.text("CONTROL DE ECOFILTROS", 232, 74);
 
     doc.setFontSize(9);
-    doc.text("No. de entrega:", 232, 91);
-    campo("", 309, 406, 93);
-
     doc.text("Fecha:", 426, 91);
     campo(fecha, 461, MARGEN_DER, 93);
 
@@ -580,29 +580,17 @@ function generarPDF(){
     doc.setLineWidth(0.6);
     doc.line(MARGEN_IZQ, 110, MARGEN_DER, 110);
 
-    /* ---------- Destino ---------- */
-
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(9);
-    doc.text("Destino:", MARGEN_IZQ, 132);
+    /* ---------- Lugar de entrega ---------- */
 
     doc.setFont("helvetica", "normal");
-
-    checkbox(97, 123, false);
-    doc.text("Sucursal", 112, 132);
-
-    checkbox(203, 123, false);
-    doc.text("Cliente", 218, 132);
-
-    doc.text("Nombre del cliente o sucursal:", MARGEN_IZQ, 158);
-    campo(cliente, 230, 527, 161);
-
-    doc.text("Dirección:", MARGEN_IZQ, 186);
-    campo("", 149, 516, 189);
+    doc.setFontSize(9);
+    doc.setTextColor(...COLOR_TEXTO);
+    doc.text("Lugar de entrega:", MARGEN_IZQ, 134);
+    campo(cliente, 124, MARGEN_DER, 137);
 
     /* ---------- Tabla ---------- */
 
-    const FILAS_MINIMAS = 15;
+    const FILAS_MINIMAS = 16;
 
     const cuerpo = registros.map((r, i) => {
 
@@ -627,7 +615,7 @@ function generarPDF(){
 
     doc.autoTable({
 
-        startY: 206,
+        startY: 160,
 
         margin: {
             left: 34,
@@ -793,4 +781,30 @@ document
 .addEventListener(
     "click",
     generarPDF
+);
+
+document
+.getElementById(
+    "cliente"
+)
+.addEventListener(
+    "change",
+    e => {
+
+        const otro =
+            document.getElementById(
+                "clienteOtro"
+            );
+
+        const mostrar =
+            e.target.value === "__otro__";
+
+        otro.style.display =
+            mostrar ? "block" : "none";
+
+        if(mostrar){
+            otro.focus();
+        }
+
+    }
 );

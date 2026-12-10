@@ -67,13 +67,30 @@
             <div>
 
                 <label for="cliente">
-                    Cliente / Sucursal
+                    Lugar de entrega
                 </label>
+
+                <select id="cliente">
+
+                    <option value="">
+                        Seleccione...
+                    </option>
+
+                    <option>
+                        Fundación Génesis Alamos
+                    </option>
+
+                    <option value="__otro__">
+                        Otro (escribir)
+                    </option>
+
+                </select>
 
                 <input
                     type="text"
-                    id="cliente"
-                    placeholder="Nombre del cliente o sucursal">
+                    id="clienteOtro"
+                    placeholder="Escriba el lugar de entrega"
+                    style="display:none; margin-top:8px;">
 
             </div>
 
