@@ -382,12 +382,7 @@ function guardarFiltro(){
         .value
         .trim(),
 
-        estado:
-        document
-        .getElementById(
-            "estado"
-        )
-        .value,
+        estado: " ",
 
         observacion:
         document
