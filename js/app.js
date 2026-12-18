@@ -227,10 +227,7 @@ function usarCodigoManual(){
 
     if(!codigo){
 
-        mostrarMensaje(
-            "Ingrese un código.",
-            "error"
-        );
+        alert("Ingrese un codigo.");
 
         return;
     }
@@ -344,9 +341,8 @@ function guardarFiltro(){
         !codigoPendiente
     ){
 
-        mostrarMensaje(
-            "Debe escanear o ingresar un código.",
-            "error"
+        alert(
+            "Debe escanear o ingresar un código."
         );
 
         return;
@@ -360,10 +356,7 @@ function guardarFiltro(){
 
     if(!modeloElegido){
 
-        mostrarMensaje(
-            "Seleccione el modelo / línea.",
-            "error"
-        );
+        alert("Seleccione el modelo / línea.");
 
         return;
     }
